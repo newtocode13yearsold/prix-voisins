@@ -296,3 +296,15 @@ body.modal-open { overflow: hidden; }
 .footer-legal { margin-top: 10px; }
 .site-footer a { color: #ffc48f; }
 .artisans-source a, .trust a { overflow-wrap: anywhere; }
+
+/* Distance autour de la commune choisie */
+.artisans-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; flex: 1 1 260px; justify-content: flex-end; }
+.artisans-radius { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.artisans-radius select { min-height: 44px; padding: 6px 10px; width: auto; }
+.artisans-tools .artisans-search { flex: 1 1 180px; }
+.artisans-note { margin: -4px 0 14px; color: var(--muted); font-size: .88rem; }
+.artisan-dist { font-weight: 600; color: var(--green); }
+@media (max-width: 699px) {
+  .artisans-tools { justify-content: stretch; flex-basis: 100%; }
+  .artisans-tools .artisans-search { max-width: none; }
+}

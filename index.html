@@ -79,11 +79,23 @@
             <h2 id="artisansTitle">Les artisans du coin</h2>
             <p class="artisans-sub" id="artisansSub"></p>
           </div>
-          <label class="artisans-search">
-            <span class="sr-only">Chercher un artisan par son nom</span>
-            <input type="search" id="artisanQuery" placeholder="Chercher un nom…" autocomplete="off">
-          </label>
+          <div class="artisans-tools">
+            <label class="artisans-radius" id="radiusField" hidden>
+              <span>Distance</span>
+              <select id="radiusSelect">
+                <option value="0">Dans la commune</option>
+                <option value="5">Moins de 5&nbsp;km</option>
+                <option value="10">Moins de 10&nbsp;km</option>
+                <option value="20">Moins de 20&nbsp;km</option>
+              </select>
+            </label>
+            <label class="artisans-search">
+              <span class="sr-only">Chercher un artisan par son nom</span>
+              <input type="search" id="artisanQuery" placeholder="Chercher un nom…" autocomplete="off">
+            </label>
+          </div>
         </div>
+        <p class="artisans-note" id="radiusNote" hidden>La plupart des artisans se déplacent jusqu’à 20 ou 30&nbsp;km autour de chez eux. La distance est comptée de centre de commune à centre de commune&nbsp;: demandez-leur s’ils viennent jusqu’à vous.</p>
         <ul class="artisan-list" id="artisanList"></ul>
         <p class="artisans-empty" id="artisansEmpty" hidden></p>
         <button class="btn btn-ghost artisans-more" type="button" id="artisansMore" hidden></button>

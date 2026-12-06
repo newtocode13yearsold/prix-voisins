@@ -8,7 +8,7 @@
   var STORE_KEY = 'pv_prices_v1';
   var NB = ' '; // espace insécable
 
-  var state = { trade: '', town: '', sort: 'recent' };
+  var state = { trade: '', town: '', sort: 'recent', radius: 20 };
 
   // ---------- Petits outils ----------
   function $(id) { return document.getElementById(id); }
@@ -212,13 +212,29 @@
   }
 
   // ---------- Artisans du coin (registre officiel, js/artisans.js) ----------
+  // Chaque artisan a le code INSEE de sa commune ; PLACES donne le nom et le
+  // centre de chaque commune. La distance se calcule de centre à centre : on ne
+  // connaît pas (et on ne veut pas) l'adresse exacte de l'artisan.
   var ARTISAN_PAGE = 12;
   var artisanShown = ARTISAN_PAGE;
   var artisanQuery = '';
-  var artisanTowns = [];
-  ARTISANS.forEach(function (a) { if (artisanTowns.indexOf(a.town) < 0) artisanTowns.push(a.town); });
-  // Communes où le script a cherché (même celles où il n'a trouvé personne).
-  var searchedTowns = typeof ARTISANS_TOWNS !== 'undefined' ? ARTISANS_TOWNS : artisanTowns;
+  var MAX_RADIUS = typeof ARTISANS_RADIUS_KM !== 'undefined' ? ARTISANS_RADIUS_KM : 20;
+
+  var townCode = {}; // nom de commune → code INSEE
+  for (var code in PLACES) townCode[PLACES[code][0]] = code;
+
+  function placeName(code) { return PLACES[code] ? PLACES[code][0] : ''; }
+
+  function kmBetween(c1, c2) {
+    var a = PLACES[c1], b = PLACES[c2];
+    if (!a || !b) return Infinity;
+    var rad = Math.PI / 180;
+    var dLat = (b[1] - a[1]) * rad;
+    var dLon = (b[2] - a[2]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
 
   // Sans accents ni majuscules, pour comparer "Elagage" et "élagage".
   function plain(s) {
@@ -226,7 +242,7 @@
     return s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;
   }
 
-  function artisanKey(a) { return a.siren + '|' + a.town; }
+  function artisanKey(a) { return a.siren + '|' + a.code; }
 
   function findArtisan(key) {
     for (var i = 0; i < ARTISANS.length; i++) if (artisanKey(ARTISANS[i]) === key) return ARTISANS[i];
@@ -242,12 +258,18 @@
     }).length;
   }
 
-  function artisanHtml(a, count) {
+  function distanceLabel(d) {
+    if (d < 1) return 'sur place';
+    return 'à ' + Math.round(d) + NB + 'km';
+  }
+
+  function artisanHtml(x) {
+    var a = x.a;
     var trade = tradeById(a.trade);
     var badges = '';
     if (a.rge) badges += '<span class="badge badge-proof" title="Reconnu garant de l’environnement : peut faire bénéficier d’aides comme MaPrimeRénov’">RGE</span>';
-    badges += count
-      ? '<span class="badge badge-mine">' + count + ' prix partagé' + (count > 1 ? 's' : '') + '</span>'
+    badges += x.n
+      ? '<span class="badge badge-mine">' + x.n + ' prix partagé' + (x.n > 1 ? 's' : '') + '</span>'
       : '<span class="badge badge-none">Pas encore de prix</span>';
 
     return '<li class="artisan">' +
@@ -255,7 +277,8 @@
         '<span class="entry-trade">' + esc(trade ? trade.name : a.trade) + '</span>' +
         '<h3 class="artisan-name">' + esc(a.name) + '</h3>' +
         '<div class="entry-meta">' +
-          '<span>' + esc(a.town) + '</span>' +
+          '<span>' + esc(placeName(a.code)) +
+            (state.town ? ' <span class="artisan-dist">· ' + distanceLabel(x.d) + '</span>' : '') + '</span>' +
           (a.since ? '<span>Depuis ' + esc(a.since) + '</span>' : '') +
           (a.staff ? '<span>Avec salariés</span>' : '') +
         '</div>' +
@@ -272,40 +295,52 @@
   function renderArtisans() {
     var trade = tradeById(state.trade);
     var q = plain(artisanQuery.trim());
-    var list = ARTISANS.filter(function (a) {
-      return (!state.trade || a.trade === state.trade) &&
-        (!state.town || a.town === state.town) &&
-        (!q || plain(a.name).indexOf(q) >= 0);
+    var here = state.town ? townCode[state.town] : null;
+    var prices = allPrices();
+
+    var list = [];
+    var nearest = Infinity; // le plus proche, même au-delà de la distance choisie
+    ARTISANS.forEach(function (a) {
+      if (state.trade && a.trade !== state.trade) return;
+      if (q && plain(a.name).indexOf(q) < 0) return;
+      var d = here ? kmBetween(here, a.code) : 0;
+      if (d < nearest) nearest = d;
+      if (here && d > state.radius + 0.5) return;
+      list.push({ a: a, d: d, n: pricesFor(a, prices) });
+    });
+
+    // Ceux qui ont déjà des prix d'abord, puis les plus proches, puis par nom.
+    list.sort(function (x, y) {
+      return (y.n - x.n) || (x.d - y.d) || x.a.name.localeCompare(y.a.name, 'fr');
     });
 
     var sub = list.length + NB + 'entreprise' + (list.length > 1 ? 's' : '');
     if (trade) sub += ' · ' + trade.name;
-    sub += state.town ? ' à ' + state.town : ' dans les ' + searchedTowns.length + NB + 'communes du secteur';
+    if (here) {
+      var onSite = list.filter(function (x) { return x.a.code === here; }).length;
+      sub += state.radius > 0
+        ? ' à moins de ' + state.radius + NB + 'km de ' + state.town + (onSite && onSite < list.length ? ' (dont ' + onSite + ' à ' + state.town + ')' : '')
+        : ' à ' + state.town;
+    } else {
+      sub += ' dans le secteur';
+    }
     $('artisansSub').textContent = sub;
     $('artisansDate').textContent = ARTISANS_UPDATED.split('-').reverse().join('/');
+    $('radiusField').hidden = !here;
+    $('radiusSelect').value = String(state.radius);
+    $('radiusNote').hidden = !here || state.radius === 0;
 
     var empty = $('artisansEmpty');
-    if (state.town && searchedTowns.indexOf(state.town) < 0) {
-      empty.textContent = 'Les artisans de ' + state.town + ' arrivent bientôt.';
-      empty.hidden = false;
-    } else if (state.town && artisanTowns.indexOf(state.town) < 0) {
-      empty.textContent = 'Aucune entreprise de ces métiers n’est enregistrée à ' + state.town +
-        '. Un artisan d’une commune voisine est venu chez vous' + NB + '? Ajoutez son prix' + NB + '!';
-      empty.hidden = false;
-    } else if (!list.length) {
-      empty.textContent = 'Aucun artisan trouvé pour cette recherche.';
+    if (!list.length) {
+      empty.textContent = here && nearest <= MAX_RADIUS + 0.5
+        ? 'Personne à cette distance. Le plus proche est ' + distanceLabel(nearest) + ' : choisissez une distance plus grande.'
+        : 'Aucun artisan trouvé pour cette recherche.';
       empty.hidden = false;
     } else {
       empty.hidden = true;
     }
 
-    // Les artisans qui ont déjà des prix passent en premier.
-    var prices = allPrices();
-    var withCount = list.map(function (a) { return { a: a, n: pricesFor(a, prices) }; });
-    withCount.sort(function (x, y) { return y.n - x.n; });
-
-    $('artisanList').innerHTML = withCount.slice(0, artisanShown)
-      .map(function (x) { return artisanHtml(x.a, x.n); }).join('');
+    $('artisanList').innerHTML = list.slice(0, artisanShown).map(artisanHtml).join('');
 
     var more = $('artisansMore');
     var left = list.length - artisanShown;
@@ -321,12 +356,15 @@
     var c = q.get('commune') || '';
     state.trade = tradeById(t) ? t : '';
     state.town = TOWNS.indexOf(c) >= 0 ? c : '';
+    var r = parseInt(q.get('rayon'), 10);
+    state.radius = [0, 5, 10, 20].indexOf(r) >= 0 ? r : 20;
   }
 
   function writeUrl() {
     var q = new URLSearchParams();
     if (state.trade) q.set('metier', state.trade);
     if (state.town) q.set('commune', state.town);
+    if (state.town && state.radius !== 20) q.set('rayon', state.radius);
     var s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   }
@@ -481,7 +519,7 @@
       var artisanBtn = e.target.closest('[data-artisan]');
       if (artisanBtn) {
         var a = findArtisan(artisanBtn.getAttribute('data-artisan'));
-        if (a) openForm({ trade: a.trade, town: a.town, pro: a.name });
+        if (a) openForm({ trade: a.trade, town: state.town || placeName(a.code), pro: a.name });
       }
       else if (e.target.closest('[data-open-form]')) openForm();
       else if (e.target.closest('[data-close-form]')) closeForm();
@@ -490,6 +528,13 @@
     $('artisanQuery').addEventListener('input', function () {
       artisanQuery = this.value;
       artisanShown = ARTISAN_PAGE;
+      renderArtisans();
+    });
+
+    $('radiusSelect').addEventListener('change', function () {
+      state.radius = parseInt(this.value, 10) || 0;
+      artisanShown = ARTISAN_PAGE;
+      writeUrl();
       renderArtisans();
     });
 
