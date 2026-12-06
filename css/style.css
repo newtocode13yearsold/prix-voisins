@@ -352,3 +352,12 @@ body.modal-open { overflow: hidden; }
 .google-ad { margin: 32px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(0, 0, 0, .08); min-height: 120px; }
 .google-ad[hidden] { display: none; }
 .google-ad-label { display: block; margin-bottom: 4px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bwr-ad-tags { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.bwr-ad-tags .bwr-ad-label { position: static; }
+.bwr-ad-local {
+  padding: 3px 8px; border-radius: 999px;
+  background: #a3e635; color: #0b2410;
+  font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+}
+.bwr-ad-where { display: flex; align-items: center; gap: 6px; color: #bef264; font-weight: 700; font-size: .92rem; }
+.bwr-ad-pin { flex: 0 0 auto; }

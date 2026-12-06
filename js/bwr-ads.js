@@ -91,6 +91,22 @@
     return ad;
   }
 
+  // Où : la forêt, et la commune choisie par le visiteur s'il en a choisi une.
+  var PIN = '<svg class="bwr-ad-pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +
+    '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>';
+
+  function currentTown() {
+    var sel = document.getElementById('townSelect');
+    return sel ? sel.value : '';
+  }
+
+  function whereText(town) {
+    return town
+      ? 'Près de chez vous, autour de ' + town.replace(/-/g, '‑') // trait d'union insécable
+      : 'Forêt de Compiègne, Pierrefonds et alentours';
+  }
+
   function render() {
     var link = document.getElementById('bwrAdLink');
     if (!link) return;
@@ -100,10 +116,11 @@
     link.innerHTML =
       '<span class="bwr-ad-pic">' +
         '<img src="' + esc(ad.pic) + '" alt="" width="640" height="442">' +
-        '<span class="bwr-ad-label">Publicité</span>' +
+        '<span class="bwr-ad-tags"><span class="bwr-ad-label">Publicité</span><span class="bwr-ad-local">Site local</span></span>' +
       '</span>' +
       '<span class="bwr-ad-body">' +
         '<span class="bwr-ad-brand"><img src="img/bwr/logo.svg" alt="" width="28" height="28">BWR<small>bwrmaps.com</small></span>' +
+        '<span class="bwr-ad-where">' + PIN + '<span id="bwrAdWhere">' + esc(whereText(currentTown())) + '</span></span>' +
         '<strong class="bwr-ad-title">' + esc(ad.title) + '</strong>' +
         '<span class="bwr-ad-text">' + esc(ad.text) + '</span>' +
         '<span class="bwr-ad-cta">' + esc(ad.cta) + ' <span aria-hidden="true">→</span></span>' +
@@ -111,4 +128,10 @@
   }
 
   render();
+
+  // Quand le visiteur change de commune, l'encart suit (sans changer de pub).
+  document.addEventListener('pv:town', function (e) {
+    var el = document.getElementById('bwrAdWhere');
+    if (el) el.textContent = whereText(e.detail && e.detail.town);
+  });
 })();

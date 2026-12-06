@@ -209,6 +209,8 @@
     $('tradeSelect').value = state.trade;
     $('townSelect').value = state.town;
     renderArtisans();
+    // Prévient l'encart BWR de la commune choisie (js/bwr-ads.js).
+    try { document.dispatchEvent(new CustomEvent('pv:town', { detail: { town: state.town } })); } catch (e) { /* vieux navigateur */ }
   }
 
   // ---------- Artisans du coin (registre officiel, js/artisans.js) ----------
