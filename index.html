@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prix Voisins — ce que vos voisins ont vraiment payé</title>
+  <meta name="description" content="Élagage, toiture, jardin, plomberie… Les vrais prix payés par les habitants autour de Compiègne et Pierrefonds, avec leur avis sur l’artisan.">
+  <meta name="theme-color" content="#1f4d3a">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./" aria-label="Prix Voisins, accueil">
+        <img src="img/favicon.svg" alt="" width="32" height="32">
+        <span>Prix&nbsp;<strong>Voisins</strong></span>
+      </a>
+      <button class="btn btn-accent btn-small" type="button" data-open-form>+ Ajouter mon prix</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="hero-kicker">Autour de Compiègne et Pierrefonds</p>
+        <h1>Combien vos voisins ont-ils <em>vraiment</em> payé&nbsp;?</h1>
+        <p class="hero-sub">Élagueur, couvreur, paysagiste, plombier… Avant de signer un devis, regardez ce que les habitants du coin ont payé pour le même travail.</p>
+
+        <form class="search" id="searchForm" role="search">
+          <label class="search-field">
+            <span>Quel travail&nbsp;?</span>
+            <select id="tradeSelect" name="metier"></select>
+          </label>
+          <label class="search-field">
+            <span>Où&nbsp;?</span>
+            <select id="townSelect" name="commune"></select>
+          </label>
+          <button class="btn btn-primary search-go" type="submit">Voir les prix</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <p class="demo-banner" role="note">
+        <strong>Version de démonstration.</strong>
+        Les prix marqués «&nbsp;Exemple&nbsp;» ne sont pas de vrais témoignages&nbsp;: ils montrent à quoi ressemblera le site. Ce que vous ajoutez reste pour l’instant sur cet appareil.
+      </p>
+
+      <nav class="chips" id="tradeChips" aria-label="Métiers"></nav>
+
+      <section class="results" aria-live="polite">
+        <div class="stats" id="stats"></div>
+
+        <div class="results-head">
+          <h2 id="resultsTitle">Tous les prix</h2>
+          <label class="sort">
+            <span>Trier</span>
+            <select id="sortSelect">
+              <option value="recent">Plus récents</option>
+              <option value="cheap">Prix croissant</option>
+              <option value="dear">Prix décroissant</option>
+              <option value="stars">Mieux notés</option>
+            </select>
+          </label>
+        </div>
+
+        <ul class="entries" id="entries"></ul>
+        <div class="empty" id="empty" hidden>
+          <p>Personne n’a encore partagé de prix pour cette recherche.</p>
+          <button class="btn btn-accent" type="button" data-open-form>Soyez le premier&nbsp;!</button>
+        </div>
+      </section>
+
+      <section class="artisans" id="artisans" aria-labelledby="artisansTitle">
+        <div class="artisans-head">
+          <div>
+            <h2 id="artisansTitle">Les artisans du coin</h2>
+            <p class="artisans-sub" id="artisansSub"></p>
+          </div>
+          <label class="artisans-search">
+            <span class="sr-only">Chercher un artisan par son nom</span>
+            <input type="search" id="artisanQuery" placeholder="Chercher un nom…" autocomplete="off">
+          </label>
+        </div>
+        <ul class="artisan-list" id="artisanList"></ul>
+        <p class="artisans-empty" id="artisansEmpty" hidden></p>
+        <button class="btn btn-ghost artisans-more" type="button" id="artisansMore" hidden></button>
+        <p class="artisans-source">
+          Liste tirée du registre officiel des entreprises (INSEE, base Sirene, mise à jour le <span id="artisansDate"></span>). Une entreprise listée ici n’est ni recommandée ni vérifiée par Prix Voisins&nbsp;: ce sont les prix et avis des habitants qui comptent.
+          <br>Vous êtes l’un de ces artisans et voulez corriger ou retirer votre fiche&nbsp;? Écrivez à <a href="mailto:ciril8596@gmail.com?subject=Prix%20Voisins%20%E2%80%94%20ma%20fiche">ciril8596@gmail.com</a>.
+        </p>
+      </section>
+
+      <section class="how" aria-labelledby="howTitle">
+        <h2 id="howTitle">Comment ça marche</h2>
+        <ol class="how-steps">
+          <li>
+            <span class="how-num">1</span>
+            <h3>Vous avez fait faire des travaux</h3>
+            <p>Un arbre abattu, un toit démoussé, une chaudière entretenue…</p>
+          </li>
+          <li>
+            <span class="how-num">2</span>
+            <h3>Vous partagez le prix</h3>
+            <p>Le travail, la commune, le prix payé et votre avis. Une minute, sans compte.</p>
+          </li>
+          <li>
+            <span class="how-num">3</span>
+            <h3>Vos voisins paient le juste prix</h3>
+            <p>Chacun sait si un devis est normal, trop cher ou étonnamment bas.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="trust" id="avis" aria-labelledby="trustTitle">
+        <h2 id="trustTitle">Comment les prix et les avis sont traités</h2>
+        <ul>
+          <li><strong>Personne n’est payé pour laisser un avis</strong>, et aucun artisan ne peut payer pour en retirer un.</li>
+          <li><strong>Les avis ne sont pas encore vérifiés</strong>&nbsp;: le site est en version de démonstration et chaque prix ajouté reste sur l’appareil de la personne qui l’a écrit. Le badge «&nbsp;Facture déclarée&nbsp;» veut dire que l’auteur dit avoir une facture, pas que nous l’avons vue.</li>
+          <li><strong>Les fiches d’entreprises viennent du registre officiel</strong> (INSEE). Leur présence ici n’est ni une recommandation ni un jugement.</li>
+          <li><strong>Un artisan peut demander une correction ou le retrait de sa fiche</strong> en écrivant à <a href="mailto:ciril8596@gmail.com">ciril8596@gmail.com</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>Prix Voisins</strong> — les vrais prix des travaux, partagés par les habitants.</p>
+      <p class="footer-small">Les prix sont donnés par des particuliers et varient selon chaque chantier&nbsp;: ils aident à juger un devis, ils ne le remplacent pas.</p>
+      <p class="footer-small footer-legal">
+        Site personnel, non commercial, en version de démonstration. Contact&nbsp;: <a href="mailto:ciril8596@gmail.com">ciril8596@gmail.com</a>.
+        Hébergement&nbsp;: GitHub Pages — GitHub, Inc., 88 Colin P Kelly Jr Street, San Francisco, CA 94107, États-Unis.
+        Données des entreprises&nbsp;: INSEE, base Sirene (Licence Ouverte Etalab).
+        Aucun cookie, aucune donnée envoyée&nbsp;: les prix que vous ajoutez restent dans votre navigateur.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Formulaire "Ajouter mon prix" -->
+  <div class="modal" id="formModal" hidden>
+    <div class="modal-backdrop" data-close-form></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <button class="modal-close" type="button" data-close-form aria-label="Fermer">×</button>
+      <h2 id="formTitle">Ajouter mon prix</h2>
+      <p class="modal-sub">Aidez vos voisins&nbsp;: dites ce que vous avez payé.</p>
+
+      <form id="priceForm" novalidate>
+        <label class="field">
+          <span>Type de travail *</span>
+          <select name="trade" id="formTrade" required></select>
+        </label>
+
+        <label class="field">
+          <span>Qu’est-ce qui a été fait&nbsp;? *</span>
+          <input name="job" type="text" maxlength="120" required placeholder="Ex.&nbsp;: abattage de 2 bouleaux de 12 m">
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Prix payé (TTC) *</span>
+            <span class="input-suffix">
+              <input name="price" type="number" inputmode="decimal" min="1" max="500000" step="1" required placeholder="850">
+              <span>€</span>
+            </span>
+          </label>
+          <label class="field">
+            <span>Quantité <small id="unitHint">(facultatif)</small></span>
+            <input name="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex.&nbsp;: 2">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Commune *</span>
+            <select name="town" id="formTown" required></select>
+          </label>
+          <label class="field">
+            <span>Quand&nbsp;? *</span>
+            <input name="when" type="month" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Nom de l’entreprise <small>(facultatif)</small></span>
+          <input name="pro" type="text" maxlength="80" placeholder="Ex.&nbsp;: Élagage Martin">
+        </label>
+
+        <fieldset class="field stars-field">
+          <legend>Votre avis sur le travail *</legend>
+          <div class="stars-input" id="starsInput">
+            <input type="radio" name="stars" id="s5" value="5"><label for="s5" title="Excellent">★</label>
+            <input type="radio" name="stars" id="s4" value="4"><label for="s4" title="Bien">★</label>
+            <input type="radio" name="stars" id="s3" value="3"><label for="s3" title="Correct">★</label>
+            <input type="radio" name="stars" id="s2" value="2"><label for="s2" title="Décevant">★</label>
+            <input type="radio" name="stars" id="s1" value="1"><label for="s1" title="Mauvais">★</label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span>Un mot pour vos voisins <small>(facultatif)</small></span>
+          <textarea name="comment" rows="3" maxlength="500" placeholder="Ponctuel&nbsp;? Propre&nbsp;? Le prix final était-il celui du devis&nbsp;?"></textarea>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="invoice">
+          <span>J’ai une facture ou un devis signé pour ce travail.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="honest" required>
+          <span>Je certifie avoir payé ce prix moi-même et ne pas travailler pour cette entreprise ou un concurrent. *</span>
+        </label>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-form>Annuler</button>
+          <button class="btn btn-primary" type="submit">Publier mon prix</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/artisans.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
